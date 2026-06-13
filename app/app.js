@@ -991,4 +991,12 @@ export { init, checkAnswer, showCard, nextCard, setMode, setFilter, showHelp, hi
 
 if (typeof process === 'undefined') {
   init();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {
+        // offline support unavailable; app still works online
+      });
+    });
+  }
 }

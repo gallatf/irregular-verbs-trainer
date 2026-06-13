@@ -12,6 +12,9 @@ const APP_FILES = [
   'app.js',
   'logic.js',
   'privacy.html',
+  'manifest.json',
+  'sw.js',
+  'icons',
 ];
 
 function fail(msg) {
@@ -47,7 +50,7 @@ async function buildPackage(env, ref) {
   mkdirSync(join(stageDir, 'data'), { recursive: true });
 
   for (const f of APP_FILES) {
-    cpSync(join(ROOT, 'app', f), join(stageDir, 'app', f));
+    cpSync(join(ROOT, 'app', f), join(stageDir, 'app', f), { recursive: true });
   }
   cpSync(configSrc, join(stageDir, 'app', 'supabase_config.js'));
   const activeList = env === 'prod' ? 'irregular-verbs.full.json' : 'irregular-verbs.short.json';

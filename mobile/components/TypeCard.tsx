@@ -21,6 +21,7 @@ export default function TypeCard({ verb, onResult }: Props) {
   const [pastParticiple, setPastParticiple] = useState('');
   const [phase, setPhase] = useState<Phase>('input');
   const [retrying, setRetrying] = useState(false);
+  const [nearMiss, setNearMiss] = useState<{ ps: boolean; pp: boolean }>({ ps: false, pp: false });
   const [result, setResult] = useState<{ psCorrect: boolean; ppCorrect: boolean } | null>(null);
   const pastParticipleRef = useRef<TextInput>(null);
 
@@ -29,6 +30,7 @@ export default function TypeCard({ verb, onResult }: Props) {
     setPastParticiple('');
     setPhase('input');
     setRetrying(false);
+    setNearMiss({ ps: false, pp: false });
     setResult(null);
   }
 
@@ -47,6 +49,7 @@ export default function TypeCard({ verb, onResult }: Props) {
       const ppNearMiss = !ppCorrect && isNearMiss(pastParticiple, verb.pastParticiple);
       if ((psCorrect || psNearMiss) && (ppCorrect || ppNearMiss)) {
         setRetrying(true);
+        setNearMiss({ ps: psNearMiss, pp: ppNearMiss });
         setPhase('retry');
         return;
       }
@@ -63,11 +66,14 @@ export default function TypeCard({ verb, onResult }: Props) {
       {phase !== 'result' ? (
         <View style={styles.form}>
           <TextInput
-            style={styles.input}
+            style={[styles.input, nearMiss.ps && styles.inputNearMiss]}
             placeholder="Past simple"
             placeholderTextColor="#999"
             value={pastSimple}
-            onChangeText={setPastSimple}
+            onChangeText={(text) => {
+              setPastSimple(text);
+              if (nearMiss.ps) setNearMiss((n) => ({ ...n, ps: false }));
+            }}
             autoCapitalize="none"
             autoCorrect={false}
             autoComplete="off"
@@ -77,11 +83,14 @@ export default function TypeCard({ verb, onResult }: Props) {
           />
           <TextInput
             ref={pastParticipleRef}
-            style={styles.input}
+            style={[styles.input, nearMiss.pp && styles.inputNearMiss]}
             placeholder="Past participle"
             placeholderTextColor="#999"
             value={pastParticiple}
-            onChangeText={setPastParticiple}
+            onChangeText={(text) => {
+              setPastParticiple(text);
+              if (nearMiss.pp) setNearMiss((n) => ({ ...n, pp: false }));
+            }}
             autoCapitalize="none"
             autoCorrect={false}
             autoComplete="off"
@@ -90,7 +99,7 @@ export default function TypeCard({ verb, onResult }: Props) {
           />
 
           {phase === 'retry' ? (
-            <Text style={styles.retryHint}>Almost! Check your spelling and try again.</Text>
+            <Text style={styles.retryHint}>So close! Fix the highlighted spelling and try again.</Text>
           ) : null}
 
           <Pressable style={[styles.button, styles.checkButton]} onPress={check}>
@@ -170,9 +179,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     fontSize: 18,
   },
+  inputNearMiss: {
+    borderColor: '#f59e0b',
+    borderWidth: 2,
+  },
   retryHint: {
-    fontSize: 14,
-    opacity: 0.7,
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#92400e',
+    backgroundColor: '#fffbeb',
+    borderWidth: 1,
+    borderColor: '#fcd34d',
+    borderRadius: 6,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
     textAlign: 'center',
   },
   button: {

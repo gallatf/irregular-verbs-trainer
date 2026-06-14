@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, StyleSheet } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Keyboard, KeyboardAvoidingView, Platform, Pressable, StyleSheet } from 'react-native';
 
 import { Text, View } from '@/components/Themed';
 import FlashCard from '@/components/FlashCard';
@@ -23,6 +23,16 @@ export default function PracticeScreen() {
   const [filter, setFilter] = useState<Filter>('due');
   const { current, next, requeueCurrent } = useSession(verbs, filter, progress);
   const [mode, setMode] = useState<Mode>('flashcard');
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
+
+  useEffect(() => {
+    const showSub = Keyboard.addListener('keyboardDidShow', () => setKeyboardVisible(true));
+    const hideSub = Keyboard.addListener('keyboardDidHide', () => setKeyboardVisible(false));
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   if (!loaded) {
     return (
@@ -71,24 +81,26 @@ export default function PracticeScreen() {
         )}
       </View>
 
-      <View style={styles.modeToggle}>
-        <Pressable
-          style={[styles.modeButton, mode === 'flashcard' && styles.modeButtonActive]}
-          onPress={() => setMode('flashcard')}
-        >
-          <Text style={[styles.modeButtonText, mode === 'flashcard' && styles.modeButtonTextActive]}>
-            Flashcards
-          </Text>
-        </Pressable>
-        <Pressable
-          style={[styles.modeButton, mode === 'type' && styles.modeButtonActive]}
-          onPress={() => setMode('type')}
-        >
-          <Text style={[styles.modeButtonText, mode === 'type' && styles.modeButtonTextActive]}>
-            Type answers
-          </Text>
-        </Pressable>
-      </View>
+      {mode === 'type' && keyboardVisible ? null : (
+        <View style={styles.modeToggle}>
+          <Pressable
+            style={[styles.modeButton, mode === 'flashcard' && styles.modeButtonActive]}
+            onPress={() => setMode('flashcard')}
+          >
+            <Text style={[styles.modeButtonText, mode === 'flashcard' && styles.modeButtonTextActive]}>
+              Flashcards
+            </Text>
+          </Pressable>
+          <Pressable
+            style={[styles.modeButton, mode === 'type' && styles.modeButtonActive]}
+            onPress={() => setMode('type')}
+          >
+            <Text style={[styles.modeButtonText, mode === 'type' && styles.modeButtonTextActive]}>
+              Type answers
+            </Text>
+          </Pressable>
+        </View>
+      )}
     </KeyboardAvoidingView>
   );
 }

@@ -18,7 +18,9 @@ export default function PracticeScreen() {
   if (!loaded) {
     return (
       <View style={styles.container}>
-        <Text>Loading…</Text>
+        <View style={styles.content}>
+          <Text>Loading…</Text>
+        </View>
       </View>
     );
   }
@@ -26,8 +28,10 @@ export default function PracticeScreen() {
   if (!current) {
     return (
       <View style={styles.container}>
-        <Text style={styles.title}>All caught up!</Text>
-        <Text style={styles.subtitle}>No verbs are due for practice right now.</Text>
+        <View style={styles.content}>
+          <Text style={styles.title}>All caught up!</Text>
+          <Text style={styles.subtitle}>No verbs are due for practice right now.</Text>
+        </View>
       </View>
     );
   }
@@ -40,6 +44,14 @@ export default function PracticeScreen() {
 
   return (
     <View style={styles.container}>
+      <View style={styles.content}>
+        {mode === 'flashcard' ? (
+          <FlashCard verb={current} onRate={handleRate} />
+        ) : (
+          <TypeCard verb={current} onResult={handleRate} />
+        )}
+      </View>
+
       <View style={styles.modeToggle}>
         <Pressable
           style={[styles.modeButton, mode === 'flashcard' && styles.modeButtonActive]}
@@ -58,12 +70,6 @@ export default function PracticeScreen() {
           </Text>
         </Pressable>
       </View>
-
-      {mode === 'flashcard' ? (
-        <FlashCard verb={current} onRate={handleRate} />
-      ) : (
-        <TypeCard verb={current} onResult={handleRate} />
-      )}
     </View>
   );
 }
@@ -71,8 +77,6 @@ export default function PracticeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
     padding: 24,
   },
   title: {
@@ -85,10 +89,17 @@ const styles = StyleSheet.create({
     opacity: 0.7,
     textAlign: 'center',
   },
+  content: {
+    flex: 1,
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   modeToggle: {
     flexDirection: 'row',
     gap: 8,
-    marginBottom: 24,
+    justifyContent: 'center',
+    paddingTop: 16,
   },
   modeButton: {
     paddingVertical: 8,

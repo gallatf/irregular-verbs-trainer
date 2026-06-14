@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Pressable, StyleSheet, TextInput } from 'react-native';
+import { useRef, useState } from 'react';
+import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextInput } from 'react-native';
 
 import { Text, View } from '@/components/Themed';
 import type { Verb } from '@/hooks/useSession';
@@ -22,6 +22,7 @@ export default function TypeCard({ verb, onResult }: Props) {
   const [phase, setPhase] = useState<Phase>('input');
   const [retrying, setRetrying] = useState(false);
   const [result, setResult] = useState<{ psCorrect: boolean; ppCorrect: boolean } | null>(null);
+  const pastParticipleRef = useRef<TextInput>(null);
 
   function reset() {
     setPastSimple('');
@@ -60,7 +61,11 @@ export default function TypeCard({ verb, onResult }: Props) {
       <Text style={styles.infinitive}>{verb.infinitive}</Text>
 
       {phase !== 'result' ? (
-        <View style={styles.form}>
+        <KeyboardAvoidingView
+          style={styles.form}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          keyboardVerticalOffset={80}
+        >
           <TextInput
             style={styles.input}
             placeholder="Past simple"
@@ -70,8 +75,12 @@ export default function TypeCard({ verb, onResult }: Props) {
             autoCapitalize="none"
             autoCorrect={false}
             autoComplete="off"
+            returnKeyType="next"
+            onSubmitEditing={() => pastParticipleRef.current?.focus()}
+            blurOnSubmit={false}
           />
           <TextInput
+            ref={pastParticipleRef}
             style={styles.input}
             placeholder="Past participle"
             placeholderTextColor="#999"
@@ -80,6 +89,8 @@ export default function TypeCard({ verb, onResult }: Props) {
             autoCapitalize="none"
             autoCorrect={false}
             autoComplete="off"
+            returnKeyType="done"
+            onSubmitEditing={check}
           />
 
           {phase === 'retry' ? (
@@ -89,7 +100,7 @@ export default function TypeCard({ verb, onResult }: Props) {
           <Pressable style={[styles.button, styles.checkButton]} onPress={check}>
             <Text style={styles.buttonText}>Check</Text>
           </Pressable>
-        </View>
+        </KeyboardAvoidingView>
       ) : (
         <View style={styles.resultArea}>
           <Text

@@ -339,12 +339,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   listContent: {
-    gap: 6,
+    gap: 3,
     paddingBottom: 24,
   },
   row: {
     borderRadius: 8,
-    paddingVertical: 8,
+    paddingVertical: 4,
     paddingHorizontal: 12,
     backgroundColor: 'rgba(0, 0, 0, 0.04)',
   },
@@ -352,7 +352,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 4,
+    marginBottom: 2,
   },
   verbName: {
     fontSize: 15,

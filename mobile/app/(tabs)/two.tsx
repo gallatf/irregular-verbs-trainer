@@ -12,6 +12,12 @@ const TREND_CHAR: Record<string, string> = {
   stable: '→',
 };
 
+const TREND_STYLE: Record<string, keyof typeof styles> = {
+  improving: 'trendUp',
+  declining: 'trendDown',
+  stable: 'trendStable',
+};
+
 const STATUS_LABEL: Record<string, string> = {
   new: 'New',
   known: 'Known',
@@ -63,6 +69,8 @@ export default function ReportScreen() {
         renderItem={({ item }) => {
           const pct = item.accuracy === null ? '—' : `${Math.round(item.accuracy * 100)}%`;
           const trendChar = item.trend ? TREND_CHAR[item.trend] ?? '—' : '—';
+          const trendStyle = item.trend ? styles[TREND_STYLE[item.trend]] : styles.trendStable;
+          const dots: boolean[] = item.history.slice(-5);
           return (
             <View style={styles.row}>
               <View style={styles.rowMain}>
@@ -74,8 +82,20 @@ export default function ReportScreen() {
               <View style={styles.rowStats}>
                 <Text style={styles.rowStat}>Seen: {item.seen}</Text>
                 <Text style={styles.rowStat}>Acc: {pct}</Text>
-                <Text style={styles.rowStat}>Trend: {trendChar}</Text>
+                <Text style={[styles.rowStat, trendStyle]}>Trend: {trendChar}</Text>
               </View>
+              {dots.length > 0 ? (
+                <View style={styles.dotsRow}>
+                  {dots.map((correct: boolean, i: number) => (
+                    <Text
+                      key={i}
+                      style={correct ? styles.dotCorrect : styles.dotMissed}
+                    >
+                      {correct ? '●' : '○'}
+                    </Text>
+                  ))}
+                </View>
+              ) : null}
             </View>
           );
         }}
@@ -174,5 +194,31 @@ const styles = StyleSheet.create({
   rowStat: {
     fontSize: 13,
     opacity: 0.8,
+  },
+  trendUp: {
+    color: '#16a34a',
+    fontWeight: '700',
+    opacity: 1,
+  },
+  trendDown: {
+    color: '#dc2626',
+    fontWeight: '700',
+    opacity: 1,
+  },
+  trendStable: {
+    color: '#888',
+  },
+  dotsRow: {
+    flexDirection: 'row',
+    gap: 4,
+    marginTop: 6,
+  },
+  dotCorrect: {
+    fontSize: 12,
+    color: '#16a34a',
+  },
+  dotMissed: {
+    fontSize: 12,
+    color: '#dc2626',
   },
 });

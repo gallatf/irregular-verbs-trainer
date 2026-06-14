@@ -1,19 +1,30 @@
+import { Ionicons } from '@expo/vector-icons';
 import { SymbolView } from 'expo-symbols';
 import type { SFSymbol } from 'sf-symbols-typescript';
 import { Tabs } from 'expo-router';
-import { Text } from 'react-native';
 
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 import { useClientOnlyValue } from '@/components/useClientOnlyValue';
 
-function TabIcon({ symbol, emoji, color }: { symbol: SFSymbol; emoji: string; color: string }) {
+// Monochrome tab icons: SF Symbols on iOS, Ionicons (tinted by `color`)
+// everywhere else, so the tab bar matches the app's blue/white look
+// instead of colorful emoji.
+function TabIcon({
+  symbol,
+  ionicon,
+  color,
+}: {
+  symbol: SFSymbol;
+  ionicon: keyof typeof Ionicons.glyphMap;
+  color: string;
+}) {
   return (
     <SymbolView
       name={symbol}
       tintColor={color}
       size={28}
-      fallback={<Text style={{ fontSize: 24, color }}>{emoji}</Text>}
+      fallback={<Ionicons name={ionicon} size={24} color={color} />}
     />
   );
 }
@@ -34,7 +45,7 @@ export default function TabLayout() {
         options={{
           title: 'Practice',
           tabBarIcon: ({ color }) => (
-            <TabIcon symbol="rectangle.on.rectangle" emoji="🎓" color={color} />
+            <TabIcon symbol="rectangle.on.rectangle" ionicon="school-outline" color={color} />
           ),
         }}
       />
@@ -43,7 +54,7 @@ export default function TabLayout() {
         options={{
           title: 'Report',
           tabBarIcon: ({ color }) => (
-            <TabIcon symbol="chart.bar" emoji="📊" color={color} />
+            <TabIcon symbol="chart.bar" ionicon="stats-chart-outline" color={color} />
           ),
         }}
       />

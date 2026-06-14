@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextInput } from 'react-native';
+import { Pressable, StyleSheet, TextInput } from 'react-native';
 
 import { Text, View } from '@/components/Themed';
 import type { Verb } from '@/hooks/useSession';
@@ -61,11 +61,7 @@ export default function TypeCard({ verb, onResult }: Props) {
       <Text style={styles.infinitive}>{verb.infinitive}</Text>
 
       {phase !== 'result' ? (
-        <KeyboardAvoidingView
-          style={styles.form}
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          keyboardVerticalOffset={80}
-        >
+        <View style={styles.form}>
           <TextInput
             style={styles.input}
             placeholder="Past simple"
@@ -100,7 +96,7 @@ export default function TypeCard({ verb, onResult }: Props) {
           <Pressable style={[styles.button, styles.checkButton]} onPress={check}>
             <Text style={styles.buttonText}>Check</Text>
           </Pressable>
-        </KeyboardAvoidingView>
+        </View>
       ) : (
         <View style={styles.resultArea}>
           <Text

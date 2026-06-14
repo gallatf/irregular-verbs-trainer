@@ -23,6 +23,11 @@ const REPORT_SORTS: { key: ReportSort; label: string }[] = [
   { key: 'attempts', label: 'Attempts' },
 ];
 
+function nextSort(sort: ReportSort): ReportSort {
+  const i = REPORT_SORTS.findIndex((s) => s.key === sort);
+  return REPORT_SORTS[(i + 1) % REPORT_SORTS.length].key;
+}
+
 const TREND_CHAR: Record<string, string> = {
   improving: '↑',
   declining: '↓',
@@ -89,31 +94,25 @@ export default function ReportScreen() {
       </View>
 
       <View style={styles.toggleRow}>
-        {REPORT_FILTERS.map(({ key, label }) => (
-          <Pressable
-            key={key}
-            style={[styles.toggleButton, filter === key && styles.toggleButtonActive]}
-            onPress={() => setFilter(key)}
-          >
-            <Text style={[styles.toggleButtonText, filter === key && styles.toggleButtonTextActive]}>
-              {label}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
+        <View style={styles.filterGroup}>
+          {REPORT_FILTERS.map(({ key, label }) => (
+            <Pressable
+              key={key}
+              style={[styles.toggleButton, filter === key && styles.toggleButtonActive]}
+              onPress={() => setFilter(key)}
+            >
+              <Text style={[styles.toggleButtonText, filter === key && styles.toggleButtonTextActive]}>
+                {label}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
 
-      <View style={styles.toggleRow}>
-        {REPORT_SORTS.map(({ key, label }) => (
-          <Pressable
-            key={key}
-            style={[styles.toggleButton, sort === key && styles.toggleButtonActive]}
-            onPress={() => setSort(key)}
-          >
-            <Text style={[styles.toggleButtonText, sort === key && styles.toggleButtonTextActive]}>
-              {label}
-            </Text>
-          </Pressable>
-        ))}
+        <Pressable style={styles.sortButton} onPress={() => setSort(nextSort(sort))}>
+          <Text style={styles.sortButtonText}>
+            Sort: {REPORT_SORTS.find((s) => s.key === sort)?.label} ⇄
+          </Text>
+        </Pressable>
       </View>
 
       {rows.length === 0 ? (
@@ -140,20 +139,20 @@ export default function ReportScreen() {
               <View style={styles.rowStats}>
                 <Text style={styles.rowStat}>Seen: {item.seen}</Text>
                 <Text style={styles.rowStat}>Acc: {pct}</Text>
-                <Text style={[styles.rowStat, trendStyle]}>Trend: {trendChar}</Text>
+                <Text style={[styles.rowStat, trendStyle]}>{trendChar}</Text>
+                {dots.length > 0 ? (
+                  <View style={styles.dotsRow}>
+                    {dots.map((correct: boolean, i: number) => (
+                      <Text
+                        key={i}
+                        style={correct ? styles.dotCorrect : styles.dotMissed}
+                      >
+                        {correct ? '●' : '○'}
+                      </Text>
+                    ))}
+                  </View>
+                ) : null}
               </View>
-              {dots.length > 0 ? (
-                <View style={styles.dotsRow}>
-                  {dots.map((correct: boolean, i: number) => (
-                    <Text
-                      key={i}
-                      style={correct ? styles.dotCorrect : styles.dotMissed}
-                    >
-                      {correct ? '●' : '○'}
-                    </Text>
-                  ))}
-                </View>
-              ) : null}
             </View>
           );
         }}
@@ -179,43 +178,49 @@ const styles = StyleSheet.create({
     paddingTop: 24,
   },
   title: {
-    fontSize: 24,
+    fontSize: 20,
     fontWeight: '700',
-    marginBottom: 16,
+    marginBottom: 8,
   },
   summaryGrid: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginBottom: 16,
+    flexWrap: 'nowrap',
+    gap: 4,
+    marginBottom: 8,
   },
   tile: {
-    flexBasis: '30%',
-    flexGrow: 1,
+    flex: 1,
     alignItems: 'center',
-    paddingVertical: 10,
-    borderRadius: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
     backgroundColor: 'rgba(0, 102, 204, 0.08)',
   },
   tileValue: {
-    fontSize: 18,
+    fontSize: 14,
     fontWeight: '700',
     color: '#0066cc',
   },
   tileLabel: {
-    fontSize: 12,
+    fontSize: 10,
     opacity: 0.7,
-    marginTop: 2,
+    marginTop: 1,
   },
   toggleRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     gap: 8,
     marginBottom: 8,
   },
+  filterGroup: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    flexShrink: 1,
+    gap: 6,
+  },
   toggleButton: {
-    paddingVertical: 6,
-    paddingHorizontal: 12,
+    paddingVertical: 5,
+    paddingHorizontal: 10,
     borderRadius: 8,
     borderWidth: 1,
     borderColor: '#0066cc',
@@ -226,10 +231,22 @@ const styles = StyleSheet.create({
   toggleButtonText: {
     color: '#0066cc',
     fontWeight: '600',
-    fontSize: 13,
+    fontSize: 12,
   },
   toggleButtonTextActive: {
     color: '#fff',
+  },
+  sortButton: {
+    paddingVertical: 5,
+    paddingHorizontal: 10,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#666',
+  },
+  sortButtonText: {
+    color: '#666',
+    fontWeight: '600',
+    fontSize: 12,
   },
   emptyText: {
     textAlign: 'center',
@@ -240,22 +257,23 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   listContent: {
-    gap: 8,
+    gap: 6,
     paddingBottom: 24,
   },
   row: {
-    borderRadius: 10,
-    padding: 12,
+    borderRadius: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
     backgroundColor: 'rgba(0, 0, 0, 0.04)',
   },
   rowMain: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 6,
+    marginBottom: 4,
   },
   verbName: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '600',
   },
   statusBadge: {
@@ -277,10 +295,11 @@ const styles = StyleSheet.create({
   },
   rowStats: {
     flexDirection: 'row',
-    gap: 16,
+    alignItems: 'center',
+    gap: 12,
   },
   rowStat: {
-    fontSize: 13,
+    fontSize: 12,
     opacity: 0.8,
   },
   trendUp: {
@@ -299,7 +318,7 @@ const styles = StyleSheet.create({
   dotsRow: {
     flexDirection: 'row',
     gap: 4,
-    marginTop: 6,
+    marginLeft: 'auto',
   },
   dotCorrect: {
     fontSize: 12,

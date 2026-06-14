@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, StyleSheet } from 'react-native';
 
 import { Text, View } from '@/components/Themed';
 import FlashCard from '@/components/FlashCard';
@@ -41,7 +41,10 @@ export default function PracticeScreen() {
   }
 
   return (
-    <View style={styles.container}>
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
       <View style={styles.filterToggle}>
         {FILTERS.map(({ key, label }) => (
           <Pressable
@@ -56,7 +59,7 @@ export default function PracticeScreen() {
         ))}
       </View>
 
-      <View style={styles.content}>
+      <View style={[styles.content, mode === 'type' && styles.contentTop]}>
         {current ? (
           mode === 'flashcard' ? (
             <FlashCard verb={current} onRate={handleRate} />
@@ -86,7 +89,7 @@ export default function PracticeScreen() {
           </Text>
         </Pressable>
       </View>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -166,6 +169,10 @@ const styles = StyleSheet.create({
     width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  contentTop: {
+    justifyContent: 'flex-start',
+    paddingTop: 8,
   },
   filterToggle: {
     flexDirection: 'row',

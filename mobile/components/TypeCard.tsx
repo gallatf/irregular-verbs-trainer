@@ -64,6 +64,7 @@ export default function TypeCard({ verb, onResult }: Props) {
           <TextInput
             style={styles.input}
             placeholder="Past simple"
+            placeholderTextColor="#999"
             value={pastSimple}
             onChangeText={setPastSimple}
             autoCapitalize="none"
@@ -73,6 +74,7 @@ export default function TypeCard({ verb, onResult }: Props) {
           <TextInput
             style={styles.input}
             placeholder="Past participle"
+            placeholderTextColor="#999"
             value={pastParticiple}
             onChangeText={setPastParticiple}
             autoCapitalize="none"
@@ -152,6 +154,8 @@ const styles = StyleSheet.create({
   },
   input: {
     width: '100%',
+    backgroundColor: '#fff',
+    color: '#000',
     borderWidth: 1,
     borderColor: '#ccc',
     borderRadius: 8,

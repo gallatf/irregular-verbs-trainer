@@ -1,6 +1,3 @@
-import { useColorScheme as useColorSchemeCore } from 'react-native';
-
-export const useColorScheme = () => {
-  const coreScheme = useColorSchemeCore();
-  return coreScheme === 'unspecified' ? 'light' : coreScheme;
-};
+// The app only ships a light theme (matching the web app, which has no dark
+// mode), so always report 'light' regardless of the device setting.
+export const useColorScheme = () => 'light' as const;

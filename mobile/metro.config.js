@@ -3,8 +3,14 @@ const path = require('path');
 const fs = require('fs');
 
 const projectRoot = __dirname;
+const workspaceRoot = path.resolve(projectRoot, '..');
 
 const config = getDefaultConfig(projectRoot);
+
+// shared/ is symlinked into mobile/shared, but the real file lives outside
+// projectRoot — make sure Metro's watcher/haste map covers it too.
+config.watchFolders = [workspaceRoot];
+config.resolver.unstable_enableSymlinks = true;
 
 // Virtual module name for the repo's shared/ directory (symlinked into
 // mobile/shared so Metro's file watcher/haste map picks it up). Matches the

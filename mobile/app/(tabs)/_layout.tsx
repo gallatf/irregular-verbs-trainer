@@ -1,9 +1,22 @@
 import { SymbolView } from 'expo-symbols';
+import type { SFSymbol } from 'sf-symbols-typescript';
 import { Tabs } from 'expo-router';
+import { Text } from 'react-native';
 
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 import { useClientOnlyValue } from '@/components/useClientOnlyValue';
+
+function TabIcon({ symbol, emoji, color }: { symbol: SFSymbol; emoji: string; color: string }) {
+  return (
+    <SymbolView
+      name={symbol}
+      tintColor={color}
+      size={28}
+      fallback={<Text style={{ fontSize: 24, color }}>{emoji}</Text>}
+    />
+  );
+}
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
@@ -21,11 +34,7 @@ export default function TabLayout() {
         options={{
           title: 'Practice',
           tabBarIcon: ({ color }) => (
-            <SymbolView
-              name={{ ios: 'rectangle.on.rectangle', android: 'school', web: 'school' }}
-              tintColor={color}
-              size={28}
-            />
+            <TabIcon symbol="rectangle.on.rectangle" emoji="🎓" color={color} />
           ),
         }}
       />
@@ -34,11 +43,7 @@ export default function TabLayout() {
         options={{
           title: 'Report',
           tabBarIcon: ({ color }) => (
-            <SymbolView
-              name={{ ios: 'chart.bar', android: 'bar_chart', web: 'bar_chart' }}
-              tintColor={color}
-              size={28}
-            />
+            <TabIcon symbol="chart.bar" emoji="📊" color={color} />
           ),
         }}
       />

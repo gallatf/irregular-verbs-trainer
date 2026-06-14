@@ -52,6 +52,9 @@ async function buildPackage(env, ref) {
   for (const f of APP_FILES) {
     cpSync(join(ROOT, 'app', f), join(stageDir, 'app', f), { recursive: true });
   }
+  // app/logic.js is a re-export of shared/logic.js (resolved via relative path
+  // during development); inline the real file so the packaged app is self-contained.
+  cpSync(join(ROOT, 'shared', 'logic.js'), join(stageDir, 'app', 'logic.js'));
   cpSync(configSrc, join(stageDir, 'app', 'supabase_config.js'));
   const activeList = env === 'prod' ? 'irregular-verbs.full.json' : 'irregular-verbs.short.json';
   cpSync(join(ROOT, 'data', 'irregular-verbs.short.json'), join(stageDir, 'data', 'irregular-verbs.short.json'));

@@ -82,8 +82,6 @@ export default function ReportScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Report</Text>
-
       <View style={styles.summaryGrid}>
         <SummaryTile label="Practiced" value={`${summary.practiced}/${verbs.length}`} />
         <SummaryTile label="Accuracy" value={accuracyPct} />
@@ -176,11 +174,6 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 16,
     paddingTop: 24,
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: '700',
-    marginBottom: 8,
   },
   summaryGrid: {
     flexDirection: 'row',

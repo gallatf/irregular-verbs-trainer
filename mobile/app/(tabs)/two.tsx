@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { FlatList, Modal, Pressable, ScrollView, StyleSheet } from 'react-native';
+import { useRef, useState } from 'react';
+import { Dimensions, FlatList, Modal, Pressable, ScrollView, StyleSheet, View as RNView } from 'react-native';
 
 import { Text, View } from '@/components/Themed';
 import { useProgress } from '@/hooks/useProgress';
@@ -105,6 +105,7 @@ export default function ReportScreen() {
           options={REPORT_SORTS}
           onChange={setSort}
           prefix="Sort: "
+          align="right"
         />
       </View>
 
@@ -156,8 +157,9 @@ export default function ReportScreen() {
 }
 
 // A tap-to-open dropdown: shows the current option's label, and opens a
-// modal list of all options on press. Used for the Report screen's
-// filter and sort controls so they each take a single compact box.
+// list of all options anchored just below the box itself (like a native
+// select). Used for the Report screen's filter and sort controls so they
+// each take a single compact box.
 function SelectBox<T extends string>({
   value,
   options,
@@ -165,6 +167,7 @@ function SelectBox<T extends string>({
   prefix = '',
   style,
   textStyle,
+  align = 'left',
 }: {
   value: T;
   options: { key: T; label: string }[];
@@ -172,13 +175,24 @@ function SelectBox<T extends string>({
   prefix?: string;
   style?: object;
   textStyle?: object;
+  align?: 'left' | 'right';
 }) {
   const [open, setOpen] = useState(false);
+  const [anchor, setAnchor] = useState<{ top: number; left: number; right: number; width: number } | null>(null);
+  const buttonRef = useRef<RNView>(null);
   const current = options.find((o) => o.key === value);
+
+  function openMenu() {
+    buttonRef.current?.measureInWindow((x, y, width, height) => {
+      const screenWidth = Dimensions.get('window').width;
+      setAnchor({ top: y + height + 4, left: x, right: screenWidth - (x + width), width });
+      setOpen(true);
+    });
+  }
 
   return (
     <>
-      <Pressable style={[styles.selectButton, style]} onPress={() => setOpen(true)}>
+      <Pressable ref={buttonRef} style={[styles.selectButton, style]} onPress={openMenu}>
         <Text style={[styles.selectButtonText, textStyle]}>
           {prefix}{current?.label} ▾
         </Text>
@@ -186,22 +200,30 @@ function SelectBox<T extends string>({
 
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <Pressable style={styles.modalOverlay} onPress={() => setOpen(false)}>
-          <View style={styles.modalContent}>
-            {options.map(({ key, label }) => (
-              <Pressable
-                key={key}
-                style={[styles.modalOption, key === value && styles.modalOptionActive]}
-                onPress={() => {
-                  onChange(key);
-                  setOpen(false);
-                }}
-              >
-                <Text style={[styles.modalOptionText, key === value && styles.modalOptionTextActive]}>
-                  {label}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
+          {anchor ? (
+            <View
+              style={[
+                styles.dropdown,
+                { top: anchor.top, minWidth: anchor.width },
+                align === 'right' ? { right: anchor.right } : { left: anchor.left },
+              ]}
+            >
+              {options.map(({ key, label }) => (
+                <Pressable
+                  key={key}
+                  style={[styles.dropdownOption, key === value && styles.dropdownOptionActive]}
+                  onPress={() => {
+                    onChange(key);
+                    setOpen(false);
+                  }}
+                >
+                  <Text style={[styles.dropdownOptionText, key === value && styles.dropdownOptionTextActive]}>
+                    {label}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+          ) : null}
         </Pressable>
       </Modal>
     </>
@@ -252,6 +274,7 @@ const styles = StyleSheet.create({
   toggleRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     gap: 8,
     marginBottom: 8,
   },
@@ -278,28 +301,32 @@ const styles = StyleSheet.create({
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.3)',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: 'transparent',
   },
-  modalContent: {
+  dropdown: {
+    position: 'absolute',
     backgroundColor: '#fff',
     borderRadius: 10,
-    paddingVertical: 8,
-    minWidth: 200,
+    paddingVertical: 4,
+    borderWidth: 1,
+    borderColor: 'rgba(0, 0, 0, 0.1)',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 6,
+    elevation: 4,
   },
-  modalOption: {
-    paddingVertical: 12,
-    paddingHorizontal: 20,
+  dropdownOption: {
+    paddingVertical: 10,
+    paddingHorizontal: 16,
   },
-  modalOptionActive: {
+  dropdownOptionActive: {
     backgroundColor: 'rgba(0, 102, 204, 0.1)',
   },
-  modalOptionText: {
-    fontSize: 16,
-    textAlign: 'center',
+  dropdownOptionText: {
+    fontSize: 14,
   },
-  modalOptionTextActive: {
+  dropdownOptionTextActive: {
     color: '#0066cc',
     fontWeight: '700',
   },

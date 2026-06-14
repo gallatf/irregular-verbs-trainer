@@ -1,14 +1,19 @@
-import { StyleSheet } from 'react-native';
+import { useState } from 'react';
+import { Pressable, StyleSheet } from 'react-native';
 
 import { Text, View } from '@/components/Themed';
 import FlashCard from '@/components/FlashCard';
+import TypeCard from '@/components/TypeCard';
 import { useProgress } from '@/hooks/useProgress';
 import { useSession, recordResult } from '@/hooks/useSession';
 import verbs from '../../assets/data/irregular-verbs.json';
 
+type Mode = 'flashcard' | 'type';
+
 export default function PracticeScreen() {
   const { progress, setProgress, loaded } = useProgress();
   const { current, next, requeueCurrent } = useSession(verbs, 'due', progress);
+  const [mode, setMode] = useState<Mode>('flashcard');
 
   if (!loaded) {
     return (
@@ -35,7 +40,30 @@ export default function PracticeScreen() {
 
   return (
     <View style={styles.container}>
-      <FlashCard verb={current} onRate={handleRate} />
+      <View style={styles.modeToggle}>
+        <Pressable
+          style={[styles.modeButton, mode === 'flashcard' && styles.modeButtonActive]}
+          onPress={() => setMode('flashcard')}
+        >
+          <Text style={[styles.modeButtonText, mode === 'flashcard' && styles.modeButtonTextActive]}>
+            Flashcards
+          </Text>
+        </Pressable>
+        <Pressable
+          style={[styles.modeButton, mode === 'type' && styles.modeButtonActive]}
+          onPress={() => setMode('type')}
+        >
+          <Text style={[styles.modeButtonText, mode === 'type' && styles.modeButtonTextActive]}>
+            Type answers
+          </Text>
+        </Pressable>
+      </View>
+
+      {mode === 'flashcard' ? (
+        <FlashCard verb={current} onRate={handleRate} />
+      ) : (
+        <TypeCard verb={current} onResult={handleRate} />
+      )}
     </View>
   );
 }
@@ -56,5 +84,28 @@ const styles = StyleSheet.create({
     fontSize: 16,
     opacity: 0.7,
     textAlign: 'center',
+  },
+  modeToggle: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 24,
+  },
+  modeButton: {
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#0066cc',
+  },
+  modeButtonActive: {
+    backgroundColor: '#0066cc',
+  },
+  modeButtonText: {
+    color: '#0066cc',
+    fontWeight: '600',
+    fontSize: 14,
+  },
+  modeButtonTextActive: {
+    color: '#fff',
   },
 });

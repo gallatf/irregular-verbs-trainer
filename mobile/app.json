@@ -39,6 +39,13 @@
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "0ea92b69-d163-4dbd-8aeb-14961ad9d0c1"
+      }
+    },
+    "owner": "gallat"
   }
 }

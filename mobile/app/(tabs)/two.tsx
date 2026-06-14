@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FlatList, Pressable, StyleSheet } from 'react-native';
+import { FlatList, Modal, Pressable, ScrollView, StyleSheet } from 'react-native';
 
 import { Text, View } from '@/components/Themed';
 import { useProgress } from '@/hooks/useProgress';
@@ -22,11 +22,6 @@ const REPORT_SORTS: { key: ReportSort; label: string }[] = [
   { key: 'verb', label: 'Verb' },
   { key: 'attempts', label: 'Attempts' },
 ];
-
-function nextSort(sort: ReportSort): ReportSort {
-  const i = REPORT_SORTS.findIndex((s) => s.key === sort);
-  return REPORT_SORTS[(i + 1) % REPORT_SORTS.length].key;
-}
 
 const TREND_CHAR: Record<string, string> = {
   improving: '↑',
@@ -82,35 +77,35 @@ export default function ReportScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.summaryGrid}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.summaryGrid}
+        style={styles.summaryScroll}
+      >
         <SummaryTile label="Practiced" value={`${summary.practiced}/${verbs.length}`} />
         <SummaryTile label="Accuracy" value={accuracyPct} />
         <SummaryTile label="Mastered" value={String(summary.mastered)} />
         <SummaryTile label="Difficult" value={String(summary.difficult)} />
         <SummaryTile label="Not seen" value={String(summary.notSeen)} />
         <SummaryTile label="Streak" value={String(streak)} />
-      </View>
+      </ScrollView>
 
       <View style={styles.toggleRow}>
-        <View style={styles.filterGroup}>
-          {REPORT_FILTERS.map(({ key, label }) => (
-            <Pressable
-              key={key}
-              style={[styles.toggleButton, filter === key && styles.toggleButtonActive]}
-              onPress={() => setFilter(key)}
-            >
-              <Text style={[styles.toggleButtonText, filter === key && styles.toggleButtonTextActive]}>
-                {label}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-
-        <Pressable style={styles.sortButton} onPress={() => setSort(nextSort(sort))}>
-          <Text style={styles.sortButtonText}>
-            Sort: {REPORT_SORTS.find((s) => s.key === sort)?.label} ⇄
-          </Text>
-        </Pressable>
+        <SelectBox
+          style={styles.filterSelect}
+          value={filter}
+          options={REPORT_FILTERS}
+          onChange={setFilter}
+        />
+        <SelectBox
+          style={styles.sortSelect}
+          textStyle={styles.sortSelectText}
+          value={sort}
+          options={REPORT_SORTS}
+          onChange={setSort}
+          prefix="Sort: "
+        />
       </View>
 
       {rows.length === 0 ? (
@@ -160,6 +155,59 @@ export default function ReportScreen() {
   );
 }
 
+// A tap-to-open dropdown: shows the current option's label, and opens a
+// modal list of all options on press. Used for the Report screen's
+// filter and sort controls so they each take a single compact box.
+function SelectBox<T extends string>({
+  value,
+  options,
+  onChange,
+  prefix = '',
+  style,
+  textStyle,
+}: {
+  value: T;
+  options: { key: T; label: string }[];
+  onChange: (key: T) => void;
+  prefix?: string;
+  style?: object;
+  textStyle?: object;
+}) {
+  const [open, setOpen] = useState(false);
+  const current = options.find((o) => o.key === value);
+
+  return (
+    <>
+      <Pressable style={[styles.selectButton, style]} onPress={() => setOpen(true)}>
+        <Text style={[styles.selectButtonText, textStyle]}>
+          {prefix}{current?.label} ▾
+        </Text>
+      </Pressable>
+
+      <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
+        <Pressable style={styles.modalOverlay} onPress={() => setOpen(false)}>
+          <View style={styles.modalContent}>
+            {options.map(({ key, label }) => (
+              <Pressable
+                key={key}
+                style={[styles.modalOption, key === value && styles.modalOptionActive]}
+                onPress={() => {
+                  onChange(key);
+                  setOpen(false);
+                }}
+              >
+                <Text style={[styles.modalOptionText, key === value && styles.modalOptionTextActive]}>
+                  {label}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        </Pressable>
+      </Modal>
+    </>
+  );
+}
+
 function SummaryTile({ label, value }: { label: string; value: string }) {
   return (
     <View style={styles.tile}>
@@ -175,16 +223,19 @@ const styles = StyleSheet.create({
     padding: 16,
     paddingTop: 24,
   },
-  summaryGrid: {
-    flexDirection: 'row',
-    flexWrap: 'nowrap',
-    gap: 4,
+  summaryScroll: {
+    flexGrow: 0,
     marginBottom: 8,
   },
+  summaryGrid: {
+    flexDirection: 'row',
+    gap: 6,
+  },
   tile: {
-    flex: 1,
+    minWidth: 80,
     alignItems: 'center',
     paddingVertical: 6,
+    paddingHorizontal: 10,
     borderRadius: 8,
     backgroundColor: 'rgba(0, 102, 204, 0.08)',
   },
@@ -201,45 +252,56 @@ const styles = StyleSheet.create({
   toggleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     gap: 8,
     marginBottom: 8,
   },
-  filterGroup: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    flexShrink: 1,
-    gap: 6,
-  },
-  toggleButton: {
-    paddingVertical: 5,
-    paddingHorizontal: 10,
+  selectButton: {
+    paddingVertical: 6,
+    paddingHorizontal: 12,
     borderRadius: 8,
     borderWidth: 1,
     borderColor: '#0066cc',
   },
-  toggleButtonActive: {
-    backgroundColor: '#0066cc',
+  filterSelect: {
+    flexShrink: 1,
   },
-  toggleButtonText: {
-    color: '#0066cc',
-    fontWeight: '600',
-    fontSize: 12,
-  },
-  toggleButtonTextActive: {
-    color: '#fff',
-  },
-  sortButton: {
-    paddingVertical: 5,
-    paddingHorizontal: 10,
-    borderRadius: 8,
-    borderWidth: 1,
+  sortSelect: {
     borderColor: '#666',
   },
-  sortButtonText: {
+  sortSelectText: {
     color: '#666',
+  },
+  selectButtonText: {
+    color: '#0066cc',
     fontWeight: '600',
-    fontSize: 12,
+    fontSize: 13,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.3)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalContent: {
+    backgroundColor: '#fff',
+    borderRadius: 10,
+    paddingVertical: 8,
+    minWidth: 200,
+  },
+  modalOption: {
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+  },
+  modalOptionActive: {
+    backgroundColor: 'rgba(0, 102, 204, 0.1)',
+  },
+  modalOptionText: {
+    fontSize: 16,
+    textAlign: 'center',
+  },
+  modalOptionTextActive: {
+    color: '#0066cc',
+    fontWeight: '700',
   },
   emptyText: {
     textAlign: 'center',
